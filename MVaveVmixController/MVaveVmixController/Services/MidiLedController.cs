@@ -214,11 +214,14 @@ namespace MVaveVmixController.Services
 
         public void Dispose()
         {
-            if (_disposed) return;
-            _disposed = true;
-            _sessionReady = false;
-            _keepAlive?.Dispose();
-            _keepAlive = null;
+            lock (_sendLock)
+            {
+                if (_disposed) return;
+                _disposed = true;
+                _sessionReady = false;
+                _keepAlive?.Dispose();
+                _keepAlive = null;
+            }
         }
     }
 }
