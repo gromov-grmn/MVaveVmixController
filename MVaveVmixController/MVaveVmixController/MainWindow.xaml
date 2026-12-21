@@ -408,6 +408,51 @@
                 </Grid>
             </TabItem>
 
+            <TabItem Header="Подсветка MIDI">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="Тест аппаратной подсветки M-VAVE"
+                                   FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Отправка сырой SysEx-команды через выбранный MIDI OUT. Для первого теста использована команда из USB-захвата; её цвет пока не идентифицирован окончательно."
+                                   Foreground="#929AA9" Margin="0,4,0,12"
+                                   TextWrapping="Wrap"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
+                        <TextBlock Text="SysEx (HEX)" Foreground="#929AA9" Margin="0,0,0,5"/>
+                        <TextBox x:Name="LedSysExBox"
+                                 Text="F0 00 32 09 59 00 00 40 02 7D 08 00 00 30 00 00 00 7F 01 00 38 07 F7"
+                                 MinHeight="74" AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"
+                                 FontFamily="Consolas" FontSize="14"
+                                 Background="#111318" Foreground="#B9D7F2"
+                                 BorderBrush="#505C6D" Padding="10"/>
+                    </StackPanel>
+
+                    <WrapPanel Grid.Row="2" Margin="0,0,0,12">
+                        <Button Content="ОТПРАВИТЬ SysEx"
+                                MinWidth="180" Height="42" Margin="0,0,8,8"
+                                Background="#176B4B"
+                                Click="SendLedSysExButton_Click"/>
+                        <Button Content="Вернуть тестовую команду"
+                                Height="42" Margin="0,0,8,8"
+                                Click="ResetLedSysExButton_Click"/>
+                    </WrapPanel>
+
+                    <TextBlock Grid.Row="3"
+                               Text="Важно: сначала подключи контроллер по USB и выбери его MIDI OUT в верхней панели. MIDI Suite на время проверки закрой. Отправка команды не гарантирует изменение цвета: сейчас проверяем сам канал передачи SysEx."
+                               Foreground="#E4A84D" TextWrapping="Wrap"
+                               VerticalAlignment="Top"/>
+                </Grid>
+            </TabItem>
+
         </TabControl>
 
         <Border Grid.Row="3"
