@@ -32,6 +32,7 @@ namespace MVaveVmixController
         private MidiIn? _midiIn;
         private MidiOut? _midiOut;
         private MidiLedController? _ledController;
+        private DateTime _ledTestOverrideUntilUtc = DateTime.MinValue;
 
         private bool _isPolling;
         private bool _closing;
@@ -464,7 +465,8 @@ namespace MVaveVmixController
         // Аппаратная индикация повторяет состояние аудиопэдов.
         private void SyncPadLedColors()
         {
-            if (_ledController?.IsSessionReady != true)
+            if (_ledController?.IsSessionReady != true ||
+                DateTime.UtcNow < _ledTestOverrideUntilUtc)
                 return;
 
             foreach (var pad in Pads)
@@ -502,8 +504,9 @@ namespace MVaveVmixController
 
             try
             {
+                _ledTestOverrideUntilUtc = DateTime.UtcNow.AddSeconds(3);
                 _ledController.SetAllPadsColor(Pads.Select(p => p.Note), r, g, b);
-                AddMidiLog("LED TEST: все 16 пэдов → " + label);
+                AddMidiLog("LED TEST: все 16 пэдов → " + label + " (3 секунды)");
             }
             catch (Exception ex) { AddMidiLog("LED TEST ERROR: " + ex.Message); }
         }
