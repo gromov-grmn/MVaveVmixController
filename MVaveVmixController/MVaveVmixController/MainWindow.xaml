@@ -416,40 +416,42 @@
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
-
                     <StackPanel>
-                        <TextBlock Text="Тест аппаратной подсветки M-VAVE"
+                        <TextBlock Text="Аппаратная RGB-подсветка M-VAVE"
                                    FontSize="17" FontWeight="SemiBold"/>
-                        <TextBlock Text="Отправка сырой SysEx-команды через выбранный MIDI OUT. Для первого теста использована команда из USB-захвата; её цвет пока не идентифицирован окончательно."
-                                   Foreground="#929AA9" Margin="0,4,0,12"
-                                   TextWrapping="Wrap"/>
+                        <TextBlock Text="После подключения приложение воспроизводит последовательность MidiSuite, поддерживает сессию и синхронизирует цвет каждого пэда с его состоянием в vMix."
+                                   Foreground="#929AA9" Margin="0,4,0,12" TextWrapping="Wrap"/>
                     </StackPanel>
-
-                    <StackPanel Grid.Row="1" Margin="0,0,0,10">
-                        <TextBlock Text="SysEx (HEX)" Foreground="#929AA9" Margin="0,0,0,5"/>
-                        <TextBox x:Name="LedSysExBox"
-                                 Text="F0 00 32 09 59 00 00 40 02 7D 08 00 00 30 00 00 00 7F 01 00 38 07 F7"
-                                 MinHeight="74" AcceptsReturn="True" TextWrapping="Wrap"
-                                 VerticalScrollBarVisibility="Auto"
-                                 FontFamily="Consolas" FontSize="14"
-                                 Background="#111318" Foreground="#B9D7F2"
-                                 BorderBrush="#505C6D" Padding="10"/>
-                    </StackPanel>
-
-                    <WrapPanel Grid.Row="2" Margin="0,0,0,12">
-                        <Button Content="ОТПРАВИТЬ SysEx"
-                                MinWidth="180" Height="42" Margin="0,0,8,8"
-                                Background="#176B4B"
-                                Click="SendLedSysExButton_Click"/>
-                        <Button Content="Вернуть тестовую команду"
-                                Height="42" Margin="0,0,8,8"
-                                Click="ResetLedSysExButton_Click"/>
+                    <WrapPanel Grid.Row="1" Margin="0,0,0,12">
+                        <Button Content="ПОВТОРНО ПОДКЛЮЧИТЬ LED" MinWidth="220" Height="42"
+                                Margin="0,0,8,8" Background="#315A83" Click="LedReconnectButton_Click"/>
+                        <Button Content="Тест: красный" Height="42" Margin="0,0,8,8"
+                                Background="#873B43" Click="LedTestRed_Click"/>
+                        <Button Content="Тест: зелёный" Height="42" Margin="0,0,8,8"
+                                Background="#176B4B" Click="LedTestGreen_Click"/>
+                        <Button Content="Тест: синий" Height="42" Margin="0,0,8,8"
+                                Background="#315A83" Click="LedTestBlue_Click"/>
+                        <Button Content="Выключить" Height="42" Margin="0,0,8,8" Click="LedTestOff_Click"/>
                     </WrapPanel>
-
+                    <Border Grid.Row="2" Background="#20242C" CornerRadius="6"
+                            BorderBrush="#505C6D" BorderThickness="1" Padding="12" Margin="0,0,0,12">
+                        <StackPanel>
+                            <TextBlock Text="Автоматическая цветовая схема" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                            <WrapPanel>
+                                <Border Width="12" Height="12" CornerRadius="6" Background="#36C878" Margin="0,0,6,0"/>
+                                <TextBlock Text="Зелёный — вход включён" Margin="0,0,18,0"/>
+                                <Border Width="12" Height="12" CornerRadius="6" Background="#E05252" Margin="0,0,6,0"/>
+                                <TextBlock Text="Красный — вход выключен" Margin="0,0,18,0"/>
+                                <Border Width="12" Height="12" CornerRadius="6" Background="#E5A84D" Margin="0,0,6,0"/>
+                                <TextBlock Text="Янтарный — выполняется Fade" Margin="0,0,18,0"/>
+                                <Border Width="12" Height="12" CornerRadius="6" Background="#777F8D" Margin="0,0,6,0"/>
+                                <TextBlock Text="Тёмно-серый — нет назначения"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
                     <TextBlock Grid.Row="3"
-                               Text="Важно: сначала подключи контроллер по USB и выбери его MIDI OUT в верхней панели. MIDI Suite на время проверки закрой. Отправка команды не гарантирует изменение цвета: сейчас проверяем сам канал передачи SysEx."
-                               Foreground="#E4A84D" TextWrapping="Wrap"
-                               VerticalAlignment="Top"/>
+                               Text="Для подсветки используется USB MIDI OUT контроллера (предпочтительно MIDIOUT2 / приватный порт). MIDI Suite на время работы приложения закрой: два приложения не должны одновременно управлять одним MIDI-портом. Тестовые кнопки временно окрашивают все 16 пэдов; затем автоматическая синхронизация вернёт цвета по состоянию vMix."
+                               Foreground="#E4A84D" TextWrapping="Wrap" VerticalAlignment="Top"/>
                 </Grid>
             </TabItem>
 
