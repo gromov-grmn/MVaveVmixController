@@ -625,7 +625,7 @@ namespace MVaveVmixController
                         "Сначала выбери MIDI OUT контроллера и нажми «Подключить».");
 
                 string[] parts = LedSysExBox.Text.Split(
-                    new[] { ' ', '\\r', '\\n', '\\t', ',', ';' },
+                    new[] { ' ', (char)13, (char)10, (char)9, ',', ';' },
                     StringSplitOptions.RemoveEmptyEntries);
 
                 if (parts.Length < 3)
