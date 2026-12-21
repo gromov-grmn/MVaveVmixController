@@ -604,6 +604,66 @@ namespace MVaveVmixController
             await RunVmixCommandAsync(() => _vmixCommands.FadeAsync(input, duration), "Fade");
         }
 
+        // =========================================================
+        // ТЕСТ АППАРАТНОЙ ПОДСВЕТКИ M-VAVE (SYSEX)
+        // =========================================================
+
+        private const string DefaultLedSysEx =
+            "F0 00 32 09 59 00 00 40 02 7D 08 00 00 30 00 00 00 7F 01 00 38 07 F7";
+
+        private void ResetLedSysExButton_Click(object sender, RoutedEventArgs e)
+        {
+            LedSysExBox.Text = DefaultLedSysEx;
+        }
+
+        private void SendLedSysExButton_Click(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                if (_midiOut == null)
+                    throw new InvalidOperationException(
+                        "Сначала выбери MIDI OUT контроллера и нажми «Подключить».");
+
+                string[] parts = LedSysExBox.Text.Split(
+                    new[] { ' ', '\\r', '\\n', '\\t', ',', ';' },
+                    StringSplitOptions.RemoveEmptyEntries);
+
+                if (parts.Length < 3)
+                    throw new FormatException("Введи полную SysEx-команду в HEX.");
+
+                var bytes = new byte[parts.Length];
+                for (int i = 0; i < parts.Length; i++)
+                {
+                    if (!byte.TryParse(
+                        parts[i],
+                        System.Globalization.NumberStyles.HexNumber,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out bytes[i]))
+                    {
+                        throw new FormatException(
+                            $"Некорректный HEX-байт: «{parts[i]}».");
+                    }
+                }
+
+                if (bytes[0] != 0xF0 || bytes[^1] != 0xF7)
+                    throw new FormatException(
+                        "SysEx-команда должна начинаться с F0 и заканчиваться F7.");
+
+                _midiOut.SendBuffer(bytes);
+
+                string hex = BitConverter.ToString(bytes).Replace("-", " ");
+                AddMidiLog("SYSEX OUT: " + hex);
+                BottomStatus.Text = $"SysEx отправлен: {bytes.Length} байт.";
+            }
+            catch (Exception ex)
+            {
+                AddMidiLog("Ошибка отправки SysEx: " + ex.Message);
+                BottomStatus.Text = "Ошибка SysEx: " + ex.Message;
+                MessageBox.Show(this, ex.Message, "Подсветка MIDI",
+                    MessageBoxButton.OK, MessageBoxImage.Warning);
+            }
+        }
+
         private async void PollTimer_Tick(object? sender, EventArgs e)
         {
             if (_isPolling || _closing)
