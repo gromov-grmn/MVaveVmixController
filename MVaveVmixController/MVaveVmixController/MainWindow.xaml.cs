@@ -31,6 +31,7 @@ namespace MVaveVmixController
 
         private MidiIn? _midiIn;
         private MidiOut? _midiOut;
+        private MidiLedController? _ledController;
 
         private bool _isPolling;
         private bool _closing;
@@ -134,7 +135,17 @@ namespace MVaveVmixController
                     MidiInCombo.SelectedIndex = 0;
 
                 if (MidiOutCombo.Items.Count > 0)
-                    MidiOutCombo.SelectedIndex = 0;
+                {
+                    // Prefer the second USB OUT endpoint: the controller exposes
+                    // its configuration/LED channel separately from the pad MIDI port.
+                    var preferred = MidiOutCombo.Items
+                        .OfType<MidiDeviceItem>()
+                        .FirstOrDefault(x => x.Name.Contains("MIDIOUT2", StringComparison.OrdinalIgnoreCase));
+                    preferred ??= MidiOutCombo.Items
+                        .OfType<MidiDeviceItem>()
+                        .FirstOrDefault(x => x.Name.Equals("SMC-PAD Pocket", StringComparison.OrdinalIgnoreCase));
+                    MidiOutCombo.SelectedItem = preferred ?? MidiOutCombo.Items[0];
+                }
 
                 AddMidiLog("Список MIDI-устройств обновлён.");
                 AddMidiLog($"MIDI IN: {MidiInCombo.Items.Count}");
@@ -151,7 +162,7 @@ namespace MVaveVmixController
             RefreshMidiDevices();
         }
 
-        private void ConnectButton_Click(object sender, RoutedEventArgs e)
+        private async void ConnectButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -175,11 +186,21 @@ namespace MVaveVmixController
                 {
                     _midiOut = new MidiOut(outputDevice.Id);
                     AddMidiLog("MIDI OUT подключён: " + outputDevice.Name);
+
+                    _ledController = new MidiLedController(_midiOut, AddMidiLog);
+                    await _ledController.StartSessionAsync();
+                    SyncPadLedColors();
+                }
+                else
+                {
+                    AddMidiLog("MIDI OUT не выбран: аппаратная подсветка недоступна.");
                 }
 
                 ConnectionStatus.Text = "MIDI подключён";
                 ConnectionStatus.Foreground = Brushes.LightGreen;
-                BottomStatus.Text = "MIDI подключён. Ожидание нажатий.";
+                BottomStatus.Text = _ledController?.IsSessionReady == true
+                    ? "MIDI и сессия подсветки подключены."
+                    : "MIDI подключён. Подсветка не активирована.";
             }
             catch (Exception ex)
             {
@@ -192,6 +213,13 @@ namespace MVaveVmixController
 
         private void StopMidi()
         {
+            try
+            {
+                _ledController?.Dispose();
+                _ledController = null;
+            }
+            catch { }
+
             try
             {
                 if (_midiIn != null)
@@ -429,7 +457,85 @@ namespace MVaveVmixController
 
                 pad.UpdateVolume(input.Volume);
             }
+
+            SyncPadLedColors();
         }
+
+        // Аппаратная индикация повторяет состояние аудиопэдов.
+        private void SyncPadLedColors()
+        {
+            if (_ledController?.IsSessionReady != true)
+                return;
+
+            foreach (var pad in Pads)
+            {
+                byte r, g, b;
+                if (string.IsNullOrWhiteSpace(pad.InputKey) || pad.StateText == "Нет входа")
+                {
+                    r = 28; g = 28; b = 28;
+                }
+                else if (pad.StateText == "Переход")
+                {
+                    r = 255; g = 150; b = 0;
+                }
+                else if (pad.CurrentVolume > 0.5)
+                {
+                    r = 0; g = 255; b = 0;
+                }
+                else
+                {
+                    r = 255; g = 0; b = 0;
+                }
+
+                try { _ledController.SetPadColor(pad.Note, r, g, b); }
+                catch (Exception ex) { AddMidiLog($"LED Pad {pad.PadNumber}: {ex.Message}"); }
+            }
+        }
+
+        private void SetAllLedPads(byte r, byte g, byte b, string label)
+        {
+            if (_ledController?.IsSessionReady != true)
+            {
+                AddMidiLog("LED: сначала подключи MIDI OUT и дождись запуска сессии.");
+                return;
+            }
+
+            try
+            {
+                _ledController.SetAllPadsColor(Pads.Select(p => p.Note), r, g, b);
+                AddMidiLog("LED TEST: все 16 пэдов → " + label);
+            }
+            catch (Exception ex) { AddMidiLog("LED TEST ERROR: " + ex.Message); }
+        }
+
+        private async void LedReconnectButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (_midiOut == null)
+            {
+                MessageBox.Show(this, "Сначала выбери MIDI OUT контроллера и нажми «Подключить».",
+                    "Подсветка MIDI", MessageBoxButton.OK, MessageBoxImage.Information);
+                return;
+            }
+
+            try
+            {
+                _ledController?.Dispose();
+                _ledController = new MidiLedController(_midiOut, AddMidiLog);
+                await _ledController.StartSessionAsync();
+                SyncPadLedColors();
+                BottomStatus.Text = "Сессия аппаратной подсветки запущена.";
+            }
+            catch (Exception ex)
+            {
+                AddMidiLog("LED SESSION ERROR: " + ex.Message);
+                BottomStatus.Text = "Ошибка запуска LED-сессии: " + ex.Message;
+            }
+        }
+
+        private void LedTestRed_Click(object sender, RoutedEventArgs e) => SetAllLedPads(255, 0, 0, "красный");
+        private void LedTestGreen_Click(object sender, RoutedEventArgs e) => SetAllLedPads(0, 255, 0, "зелёный");
+        private void LedTestBlue_Click(object sender, RoutedEventArgs e) => SetAllLedPads(0, 0, 255, "синий");
+        private void LedTestOff_Click(object sender, RoutedEventArgs e) => SetAllLedPads(0, 0, 0, "выключены");
 
         private async Task SetInputVolumeFadeAsync(
             PadMapping pad,
@@ -458,6 +564,7 @@ namespace MVaveVmixController
                 "&Value=" + Uri.EscapeDataString(value);
 
             pad.BeginTransition(target);
+            SyncPadLedColors();
 
             try
             {
