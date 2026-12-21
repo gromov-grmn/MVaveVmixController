@@ -366,6 +366,48 @@
 </DataGrid>
                 </Grid>
             </TabItem>
+            <TabItem Header="Команды vMix">
+                <Grid Margin="12">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="Быстрые команды vMix" FontSize="17" FontWeight="SemiBold"/>
+                        <TextBlock Text="Выбери вход и выполни команду. Эти же методы будут использовать MIDI и макросы."
+                                   Foreground="#929AA9" Margin="0,4,0,12" TextWrapping="Wrap"/>
+                    </StackPanel>
+                    <Grid Grid.Row="1" Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="2*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="100"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                            <TextBlock Text="Вход vMix" Foreground="#929AA9" Margin="0,0,0,5"/>
+                            <ComboBox x:Name="CommandInputCombo" ItemsSource="{Binding AvailableInputs}"
+                                      DisplayMemberPath="Title" SelectedValuePath="Key" MinWidth="220"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,10,0">
+                            <TextBlock Text="Длительность Fade, мс" Foreground="#929AA9" Margin="0,0,0,5"/>
+                            <TextBox x:Name="CommandDurationBox" Text="700" Width="110"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
+                            <Button Content="Обновить входы" Click="RefreshVmixButton_Click"/>
+                        </StackPanel>
+                    </Grid>
+                    <WrapPanel Grid.Row="2" VerticalAlignment="Top">
+                        <Button Content="PREVIEW" MinWidth="130" Height="42" Margin="0,0,8,8"
+                                Background="#315A83" Click="CommandPreviewButton_Click"/>
+                        <Button Content="CUT" MinWidth="130" Height="42" Margin="0,0,8,8"
+                                Background="#176B4B" Click="CommandCutButton_Click"/>
+                        <Button Content="FADE" MinWidth="130" Height="42" Margin="0,0,8,8"
+                                Background="#76552A" Click="CommandFadeButton_Click"/>
+                    </WrapPanel>
+                </Grid>
+            </TabItem>
+
         </TabControl>
 
         <Border Grid.Row="3"
