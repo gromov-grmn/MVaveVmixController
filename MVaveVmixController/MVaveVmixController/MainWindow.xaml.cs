@@ -54,6 +54,9 @@ namespace MVaveVmixController
         {
             InitializeComponent();
 
+            _vmixCommands = new VmixCommandService(
+                new VmixApiClient(_http, GetApiUrl));
+
             DataContext = this;
 
             CreatePads();
