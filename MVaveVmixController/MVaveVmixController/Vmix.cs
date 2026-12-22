@@ -17,6 +17,7 @@ public partial class MainWindow
     private long fresh = -10000;
     private bool Online => Environment.TickCount64 - fresh < 1800;
     private int generation;
+    private string? lastPollError;
     private sealed class Intent
     {
         public double Target;
@@ -91,6 +92,8 @@ public partial class MainWindow
                 else Choices.Remove(c);
             }
             fresh = Environment.TickCount64;
+            if (BottomStatus.Text == lastPollError) BottomStatus.Text = "Связь с vMix восстановлена";
+            lastPollError = null;
             ConnectionStatus.Text = "vMix · " + list.Count + " входов"; ConnectionStatus.Foreground = Brushes.LightGreen;
         }
         catch (Exception ex)
@@ -98,7 +101,20 @@ public partial class MainWindow
             if (version != generation || _closing) return;
             fresh = -10000;
             ConnectionStatus.Text = "vMix недоступен"; ConnectionStatus.Foreground = Brushes.Orange;
-            BottomStatus.Text = ex.Message;
+            var endpoint = new Uri(api);
+            string message = ex switch
+            {
+                HttpRequestException { StatusCode: { } status } => $"vMix · HTTP {(int)status}. Проверьте доступ к API.",
+                HttpRequestException when endpoint.IsLoopback => $"Запустите vMix и проверьте Web Controller (порт {endpoint.Port}).",
+                HttpRequestException => $"Нет связи с {endpoint.Authority}. Проверьте сеть и API.",
+                TaskCanceledException => "vMix не ответил за 3 секунды. Повторяем подключение.",
+                _ => "Ответ не похож на данные vMix. Проверьте адрес API."
+            };
+            if (lastPollError != message)
+            {
+                AddMidiLog(api + " · " + ex.Message);
+                BottomStatus.Text = lastPollError = message;
+            }
         }
         finally { _isPolling = false; Render(); }
     }
@@ -199,5 +215,6 @@ public partial class MainWindow
         catch (Exception ex) { AddMidiLog(ex.Message); }
     }
 }
+
 
 

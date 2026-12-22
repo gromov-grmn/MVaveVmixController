@@ -106,6 +106,9 @@ public partial class MainWindow{
     slow=fake.Delay;fake.Delay=null;slow.SetResult(new(){Content=new StringContent("<html/>")});await active;
     before=fake.Calls.Count;Request(p,true);
     Check(!Online&&fake.Calls.Count==before&&p.InputKey=="X","invalid XML blocks commands");
+    fake.Xml="<html/>"; lastPollError=null; await Poll();
+    await Feed("<input key='X' volume='0'/>");
+    Check(BottomStatus.Text=="Связь с vMix восстановлена","clear stale API error");
     _settingsPath=Path.Combine(args[1],"pads.json");
     VmixUrlBox.Text="http://localhost:8090/api/";SaveSettingsButton_Click(this,new());
     p.InputKey="";api="";LoadSettings();Check(p.InputKey=="X"&&api==VmixUrlBox.Text&&api.Contains("8090"),"settings");
@@ -179,6 +182,7 @@ public partial class MainWindow{
     Check(Tabs.Items.Count==5,"5 tabs x 3 sizes, button bounds");Console.WriteLine("Screens "+args[1]);
  }
 }
+
 
 
 
