@@ -97,6 +97,7 @@ public partial class MainWindow{
     fake.Delay=new();
     Request(p,null);Request(p,null);
     var slow=fake.Delay;fake.Delay=null;slow.SetResult(new());
+    for(int attempt=0;attempt<200 && targets.Values.Any(t=>t.Busy);attempt++)await Task.Delay(10);
     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
     Check(fake.Calls[^2].EndsWith("100,700")&&fake.Calls[^1].EndsWith("0,700"),"serialized double tap");
     await Poll();
@@ -178,6 +179,7 @@ public partial class MainWindow{
     Check(Tabs.Items.Count==5,"5 tabs x 3 sizes, button bounds");Console.WriteLine("Screens "+args[1]);
  }
 }
+
 
 
 
