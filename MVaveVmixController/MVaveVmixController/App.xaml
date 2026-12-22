@@ -103,8 +103,7 @@
                                     <Border x:Name="ItemBorder"
                                             Background="{TemplateBinding Background}"
                                             Padding="{TemplateBinding Padding}">
-                                        <ContentPresenter
-                                            VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding Display}" Margin="9,6" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" MaxWidth="600"/>
                                     </Border>
 
                                     <ControlTemplate.Triggers>
@@ -146,19 +145,10 @@
                                 </Grid.ColumnDefinitions>
 
                                 <!-- Выбранное значение -->
-                                <ContentPresenter
-                                    Grid.Column="0"
-                                    Margin="{TemplateBinding Padding}"
-                                    Content="{TemplateBinding SelectionBoxItem}"
-                                    ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                    ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
-                                    VerticalAlignment="Center"
-                                    HorizontalAlignment="Left"
-                                    IsHitTestVisible="False"/>
+                                <TextBlock Grid.Column="0" Margin="9,0,0,0" Text="{Binding SelectedItem.Display, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" IsHitTestVisible="False"/>
 
                                 <!-- Стрелка раскрытия -->
-                                <ToggleButton
-                                    Grid.Column="1"
+                                <ToggleButton Grid.ColumnSpan="2"
                                     Focusable="False"
                                     IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
                                     ClickMode="Press"
@@ -168,11 +158,10 @@
                                     <ToggleButton.Template>
                                         <ControlTemplate TargetType="{x:Type ToggleButton}">
                                             <Grid Background="Transparent">
-                                                <Path Data="M 0 0 L 5 5 L 10 0"
+                                                <Path Margin="0,0,10,0" Data="M 0 0 L 5 5 L 10 0"
                                                       Stroke="#DCE5F0"
                                                       StrokeThickness="1.7"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"/>
+                                                      HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                             </Grid>
                                         </ControlTemplate>
                                     </ToggleButton.Template>
@@ -234,13 +223,25 @@
             <Setter Property="Foreground" Value="#FFFFFF"/>
             <Setter Property="BorderBrush" Value="#566477"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="13,7"/>
+            <Setter Property="Padding" Value="11,6"/>
             <Setter Property="Margin" Value="3"/>
             <Setter Property="MinHeight" Value="34"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+              <Setter.Value><ControlTemplate TargetType="Button">
+                <Border x:Name="Body" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
+                    <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" RecognizesAccessKey="True"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="#88CEFF"/></Trigger>
+                    <Trigger Property="IsPressed" Value="True"><Setter TargetName="Body" Property="Opacity" Value="0.76"/></Trigger>
+                    <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Body" Property="BorderBrush" Value="White"/></Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate></Setter.Value>
+            </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                     <Setter Property="Background" Value="#4A596E"/>
@@ -291,6 +292,12 @@
         </Style>
 
         <Style TargetType="{x:Type DataGridCell}">
+            <Setter Property="ToolTip" Value="{Binding Content.Text, RelativeSource={RelativeSource Self}}"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell">
+                <Border Background="{TemplateBinding Background}" Padding="7,0" BorderThickness="0,0,0,1" BorderBrush="#39404A">
+                  <ContentPresenter VerticalAlignment="Center"/>
+                </Border>
+            </ControlTemplate></Setter.Value></Setter>
             <Setter Property="Foreground" Value="#F1F4F9"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
@@ -317,22 +324,17 @@
         </Style>
 
         <!-- Вкладки -->
-        <Style TargetType="{x:Type TabItem}">
-            <Setter Property="Foreground" Value="#C5CEDA"/>
-            <Setter Property="Background" Value="#292F39"/>
-            <Setter Property="Padding" Value="17,10"/>
-            <Setter Property="FontFamily" Value="Segoe UI"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#3A4655"/>
-                </Trigger>
-                <Trigger Property="IsSelected" Value="True">
-                    <Setter Property="Background" Value="#176B9D"/>
-                    <Setter Property="Foreground" Value="#FFFFFF"/>
-                </Trigger>
-            </Style.Triggers>
+        <Style TargetType="TabItem">
+            <Setter Property="Foreground" Value="#B9C6D9"/>
+            <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
+                <Border x:Name="Tab" Padding="17,11" Background="#20242C" BorderThickness="0,0,0,3" BorderBrush="Transparent">
+                    <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+                </Border>
+                <ControlTemplate.Triggers>
+                    <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tab" Property="Background" Value="#313B49"/></Trigger>
+                    <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="#FFFFFF"/><Setter Property="FontWeight" Value="SemiBold"/><Setter TargetName="Tab" Property="BorderBrush" Value="#53BAFF"/></Trigger>
+                </ControlTemplate.Triggers>
+            </ControlTemplate></Setter.Value></Setter>
         </Style>
 
         <Style TargetType="{x:Type TabControl}">

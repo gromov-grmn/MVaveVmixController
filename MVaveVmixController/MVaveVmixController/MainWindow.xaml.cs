@@ -25,7 +25,7 @@ namespace MVaveVmixController
         private HttpClient _http = new();
         private readonly DispatcherTimer _pollTimer = new();
         private readonly HashSet<int> _heldNotes = new();
-        
+
 
         private MidiIn? _midiIn;
         private MidiOut? _midiOut;
@@ -48,15 +48,26 @@ namespace MVaveVmixController
             51, 50, 49, 48
         };
 
-        public MainWindow() : this(false) {} internal MainWindow(bool testing)
+        public MainWindow() : this(false) { }
+        internal MainWindow(bool testing)
         {
             InitializeComponent();
+            var bounds=SystemParameters.WorkArea;
+            Width=Math.Min(Width,bounds.Width);
+            Height=Math.Min(Height,bounds.Height);
+            LayoutRoot.SizeChanged+=(_,e)=>{
+                var mode=e.NewSize.Height<655?Visibility.Collapsed:Visibility.Visible;
+                Legend.Visibility=Subtitle.Visibility=PadHelp.Visibility=mode;
+            };
 
             DataContext = this;
 
-            Choices.Add(new VmixInput {Title="— Не назначен —"}); CreatePads();
-            if(!testing){ LoadSettings();
-            RefreshMidiDevices(); }
+            Choices.Add(new VmixInput { Title = "— Не назначен —" }); CreatePads();
+            if (!testing)
+            {
+                LoadSettings();
+                RefreshMidiDevices();
+            }
 
             _http.Timeout = TimeSpan.FromSeconds(3);
 
@@ -124,7 +135,7 @@ namespace MVaveVmixController
         // ЗАПУСК И ЗАКРЫТИЕ
         // =========================================================
 
-        
+
     }
 
     // =============================================================
@@ -133,7 +144,7 @@ namespace MVaveVmixController
 
     public class MidiDeviceItem
     {
-        public int Id { get; set; }
+        public string Display => Name; public override string ToString() => Display; public int Id { get; set; }
         public string Name { get; set; } = "";
     }
 
@@ -156,7 +167,7 @@ namespace MVaveVmixController
         public string Title
         {
             get => _title;
-            set => SetField(ref _title, value);
+            set { if (_title == value) return; SetField(ref _title, value); PropertyChanged?.Invoke(this,new PropertyChangedEventArgs(nameof(Display))); }
         }
 
         public string Type
@@ -165,7 +176,7 @@ namespace MVaveVmixController
             set => SetField(ref _type, value);
         }
 
-        public string Key { get; set; } = "";
+        public string Display => Title; public override string ToString() => Display; public string Key { get; set; } = "";
 
         public double Volume
         {
@@ -196,6 +207,18 @@ namespace MVaveVmixController
     {
         public event PropertyChangedEventHandler? PropertyChanged;
 
+        private string _inputTitle = "—";
+        private bool _canSend;
+        public string InputTitle
+        {
+            get => _inputTitle;
+            set { if (_inputTitle != value) { _inputTitle=value; OnPropertyChanged(nameof(InputTitle)); } }
+        }
+        public bool CanSend
+        {
+            get => _canSend;
+            set { if (_canSend != value) { _canSend=value; OnPropertyChanged(nameof(CanSend)); } }
+        }
         private string _inputKey = "";
         private int _fadeMs = 700;
         private double _targetVolume = 100;
@@ -258,7 +281,7 @@ namespace MVaveVmixController
 
                 _currentVolume = newValue;
                 OnPropertyChanged(nameof(CurrentVolume));
-                
+
             }
         }
 
@@ -310,5 +333,6 @@ namespace MVaveVmixController
         public double TargetVolume { get; set; } = 100;
     }
 }
+
 
 
