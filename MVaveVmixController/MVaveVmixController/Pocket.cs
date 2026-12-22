@@ -83,11 +83,13 @@ internal sealed class Pocket(Action<byte[]> send)
         if (reply.Length != 16 || !reply.Take(8).SequenceEqual(header))
             throw new InvalidDataException("Нет ответа Pocket");
     }
+    internal string Model { get; private set; } = "";
     internal async Task<byte[]> Read()
     {
         string id = Encoding.ASCII.GetString(await Exchange(17)).Split('\0')[0];
         if (!id.StartsWith("SMC-PAD Pocket_", StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException("Неизвестная модель " + id);
+        Model = id;
         await Heartbeat(); byte[] buffer = new byte[Size];
         for (int i = 0; i < Size; i += 1009)
         {

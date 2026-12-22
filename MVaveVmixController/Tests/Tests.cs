@@ -9,7 +9,7 @@ class Tests{
     var app=new App();app.InitializeComponent();
     var w=new MainWindow(true);int exit=1;
     w.Dispatcher.InvokeAsync(async ()=>{
-        try{await w.Test(args);exit=0;}catch(Exception ex){Console.WriteLine(ex);}
+        try{if(args.Contains("--pocket")) await w.Hardware(); else await w.Test(args);exit=0;}catch(Exception ex){Console.WriteLine(ex);}
         finally{Dispatcher.ExitAllFrames();}
     });
     Dispatcher.Run();return exit;
@@ -25,6 +25,19 @@ class Mock:HttpMessageHandler{
  }
 }
 public partial class MainWindow{
+ internal async Task Hardware(){
+    RefreshMidiDevices();
+    Check(MidiInCombo.Text=="SMC-PAD Pocket" && MidiOutCombo.Text=="SMC-PAD Pocket","primary ports");
+    ListenOnly.IsChecked=true;
+    try{
+        ConnectButton_Click(this,new());
+        for(int i=0;i<100 && !Sync.IsEnabled;i++)await Task.Delay(100);
+        Console.WriteLine(BackupLabel.Text+" "+RgbStatus.Text);
+        Check(initial?.Length==11724 && Sync.IsChecked!=true,"live backup without color writes");
+        await Task.Delay(2400);
+        Check(Sync.IsEnabled,"heartbeat");
+    }finally{StopMidi();}
+ }
  static void Check(bool ok,string name){
     if(!ok)throw new Exception(name);
     Console.WriteLine("PASS "+name);
@@ -124,6 +137,11 @@ public partial class MainWindow{
         Notes(null,new NAudio.Midi.MidiInMessageEventArgs(msg,0));
     await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
     Check(fake.Calls.Count==before+2&&_heldNotes.Count==0,"channel filter, repeated NoteOn and both releases");
+    ListenOnly.IsChecked=true;
+    before=fake.Calls.Count;
+    Notes(null,new NAudio.Midi.MidiInMessageEventArgs(0x7f3099,0));
+    await Dispatcher.Yield(DispatcherPriority.ApplicationIdle);
+    Check(fake.Calls.Count==before,"listen only suppresses commands");
     ConnectButton_Click(this,new());Check(_midiIn==null&&MidiStatus.Text.Contains("Выберите"),"empty MIDI");
     var root=(FrameworkElement)Content;
     MidiInCombo.Items.Add(new MidiDeviceItem{Name="SMC-PAD Pocket_004 (Windows MIDI)"});

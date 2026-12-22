@@ -3,7 +3,7 @@
         Loaded="Window_Loaded"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="M-VAVE → vMix Controller 0.4"
+        Title="M-VAVE → vMix Controller 0.5"
         Height="880" Width="1200" UseLayoutRounding="True"
         MinHeight="560" MinWidth="900"
         Background="#171A20"
@@ -32,7 +32,7 @@
                 <TextBlock Text="M-VAVE → vMix Controller"
                            FontSize="23"
                            FontWeight="Bold"/>
-                <TextBlock x:Name="Subtitle" Text="0.4 · USB MIDI  /  vMix  /  Pocket RGB"
+                <TextBlock x:Name="Subtitle" Text="0.5 · USB MIDI  /  vMix  /  Pocket RGB"
                            Foreground="#B6C2D3"
                            Margin="0,3,0,0"/>
             </StackPanel>
@@ -292,10 +292,10 @@
 <TabItem Header="Pocket RGB">
  <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="24">
   <TextBlock Text="SMC-PAD Pocket  ·  USB MIDI" FontSize="20" FontWeight="Bold"/>
-  <TextBlock Margin="0,14" TextWrapping="Wrap" Text="Закройте Midi Suite. Выберите оба порта Pocket и нажмите «Подключить». Проверка прочитает конфигурацию и сохранит копию. Синхронизация меняет цвета в конфигурации устройства. Сохранение после отключения питания не проверено."/>
+  <TextBlock Margin="0,14" TextWrapping="Wrap" Text="Закройте Midi Suite. Выберите SMC-PAD Pocket без IN2/OUT2 и IN3/OUT3. При подключении программа сама проверит пульт и сохранит копию. Синхронизация меняет цвета в конфигурации устройства. Сохранение после отключения питания не проверено."/>
   <WrapPanel>
-   <Button Content="1. Проверить и сохранить копию" Click="Probe"/>
-   <CheckBox x:Name="Sync" Content="2. Синхронизировать RGB" Foreground="White" VerticalAlignment="Center" Margin="16,0" IsEnabled="False" Checked="StartRgb" Unchecked="StopRgb"/>
+   <Button Content="Проверить и сохранить копию" x:Name="ProbeButton" Click="Probe"/>
+   <CheckBox x:Name="Sync" Content="Синхронизировать RGB" Foreground="White" VerticalAlignment="Center" Margin="16,0" IsEnabled="False" Checked="StartRgb" Unchecked="StopRgb"/>
    <Button x:Name="RestoreButton" Content="Вернуть цвета сеанса" IsEnabled="False" Click="Restore"/>
   </WrapPanel>
   <TextBlock x:Name="BackupLabel" TextWrapping="Wrap" Margin="0,12"/>
@@ -312,12 +312,13 @@
                     </Grid.RowDefinitions>
 
                     <DockPanel LastChildFill="False" Grid.Row="0" Margin="0,0,0,8">
-                        <TextBlock Text="Полученные MIDI-события"
+                        <TextBlock Text="События MIDI"
                                    FontSize="16"
                                    FontWeight="SemiBold"/>
                         <Button DockPanel.Dock="Right"
                                 Content="Очистить"
                                 Click="ClearMidiLogButton_Click"/>
+                        <CheckBox x:Name="ListenOnly" Foreground="White" VerticalAlignment="Center" Margin="16,0" Content="Только MIDI · не отправлять нажатия в vMix"/>
                     </DockPanel>
 
                     <ListBox x:Name="MidiLogList" ScrollViewer.HorizontalScrollBarVisibility="Auto"

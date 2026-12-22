@@ -32,6 +32,8 @@ public partial class MainWindow
         }
     }
 
+    private static bool IsPrimary(string name) =>
+        name.Equals("SMC-PAD Pocket", StringComparison.OrdinalIgnoreCase);
     private void RefreshMidiDevices()
     {
         void Fill(ComboBox box, int count, Func<int, string> name)
@@ -40,7 +42,7 @@ public partial class MainWindow
             box.Items.Clear();
             for (int i = 0; i < count; i++) box.Items.Add(new MidiDeviceItem { Id = i, Name = name(i) });
             var list = box.Items.Cast<MidiDeviceItem>();
-            box.SelectedItem = list.FirstOrDefault(x => x.Name == old) ?? list.FirstOrDefault(x => x.Name.Contains("SMC", StringComparison.OrdinalIgnoreCase) || x.Name.Contains("M-VAVE", StringComparison.OrdinalIgnoreCase)) ?? list.FirstOrDefault();
+            box.SelectedItem = list.FirstOrDefault(x => x.Name == old) ?? list.FirstOrDefault(x => IsPrimary(x.Name)) ?? list.FirstOrDefault(x => x.Name.Contains("SMC", StringComparison.OrdinalIgnoreCase) || x.Name.Contains("M-VAVE", StringComparison.OrdinalIgnoreCase)) ?? list.FirstOrDefault();
         }
         try
         {
@@ -71,13 +73,16 @@ public partial class MainWindow
             AddMidiLog(MidiStatus.Text + " " + input.Name);
             ConnectButton.Content = "Отключить";
             RefreshMidiButton.IsEnabled = MidiInCombo.IsEnabled = MidiOutCombo.IsEnabled = false;
+            if (_midiOut != null && IsPrimary(input.Name) &&
+                MidiOutCombo.SelectedItem is MidiDeviceItem selected && IsPrimary(selected.Name))
+                Probe(sender, e);
         }
         catch (Exception ex) { StopMidi(); MidiStatus.Text = "Ошибка MIDI"; AddMidiLog(ex.Message); }
     }
     private void StopMidi()
     {
 
-        pocket?.Cancel(); pocket = null; initial = null; writing = false;
+        pocket?.Cancel(); pocket = null; initial = null; writing = false; BackupLabel.Text = ""; ProbeButton.IsEnabled = true;
         Sync.IsChecked = false; Sync.IsEnabled = RestoreButton.IsEnabled = false;
         RgbStatus.Text = "RGB выключен";
         void Close(Action action) { try { action(); } catch (Exception e) { AddMidiLog(e.Message); } }
@@ -106,16 +111,22 @@ public partial class MainWindow
     });
     private void Notes(object? sender, MidiInMessageEventArgs e)
     {
-        if (e.MidiEvent is not NoteEvent n || n.Channel != 10 || n.NoteNumber is < 36 or > 51) return;
+        if (e.MidiEvent is not NoteEvent n) return;
         Dispatcher.InvokeAsync(() =>
         {
             if (sender != _midiIn || _closing) return;
+            if (n.Channel != 10 || n.NoteNumber is < 36 or > 51)
+            {
+                AddMidiLog($"Пропуск · канал {n.Channel} · {n.CommandCode} · нота {n.NoteNumber}");
+                return;
+            }
             if (n.CommandCode == MidiCommandCode.NoteOff || n.CommandCode == MidiCommandCode.NoteOn && n.Velocity == 0)
                 _heldNotes.Remove(n.NoteNumber);
             else if (n.CommandCode == MidiCommandCode.NoteOn && _heldNotes.Add(n.NoteNumber))
             {
-                AddMidiLog("Note On " + n.NoteNumber);
-                Request(Pads.Single(p => p.Note == n.NoteNumber), null);
+                var pad = Pads.Single(p => p.Note == n.NoteNumber);
+                AddMidiLog($"Пэд {pad.PadNumber} · нота {n.NoteNumber} · скорость {n.Velocity} · канал {n.Channel}");
+                if (ListenOnly.IsChecked != true) Request(pad, null);
             }
         });
     }
@@ -123,6 +134,7 @@ public partial class MainWindow
     {
         if (_midiOut == null) { RgbStatus.Text = "Нужны MIDI IN и OUT"; return; }
         if (pocket != null) { RgbStatus.Text = "Для повторной проверки переподключите MIDI"; return; }
+        ProbeButton.IsEnabled = false;
         var current = pocket = new Pocket(_midiOut.SendBuffer);
         RgbStatus.Text = "Чтение Pocket…";
         try
@@ -132,7 +144,8 @@ public partial class MainWindow
             var path = Path.Combine(Path.GetDirectoryName(_settingsPath)!, "Backups", DateTime.Now.ToString("yyyyMMdd-HHmmss-fff") + ".bin");
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
             File.WriteAllBytes(path, data);
-            BackupLabel.Text = path;
+            BackupLabel.Text = current.Model + "   ·   " + data.Length + " байт   ·   " + path;
+            AddMidiLog("Конфигурация прочитана · " + BackupLabel.Text);
             initial = data;
             foreach (var p in Pads) colors[p.Note] = Original(p.Note);
             Sync.IsEnabled = RestoreButton.IsEnabled = true;
