@@ -3,7 +3,7 @@
         Loaded="Window_Loaded"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="M-VAVE → vMix Controller 0.3"
+        Title="M-VAVE → vMix Controller 0.4"
         Height="850" Width="1250"
         MinHeight="650" MinWidth="1000"
         Background="#171A20"
@@ -25,12 +25,12 @@
                 <TextBlock Text="M-VAVE → vMix Controller"
                            FontSize="23"
                            FontWeight="Bold"/>
-                <TextBlock Text="Прототип 0.3 · Управление аудиопэдами"
+                <TextBlock Text="0.4 · USB MIDI  /  vMix  /  Pocket RGB"
                            Foreground="#929AA9"
                            Margin="0,3,0,0"/>
             </StackPanel>
 
-            <TextBlock x:Name="ConnectionStatus"
+            <TextBlock x:Name="MidiStatus" Text="MIDI отключён" Margin="24,0"/><TextBlock x:Name="ConnectionStatus"
                        DockPanel.Dock="Right"
                        Text="Не подключено"
                        Foreground="#E4A84D"
@@ -76,7 +76,7 @@
                                Foreground="#929AA9"
                                Margin="0,0,0,5"/>
                     <TextBox x:Name="VmixUrlBox"
-         Text="http://127.0.0.1:8088/api/"
+         Text="http://127.0.0.1:8088/api/" ToolTip="Нажмите Применить для смены адреса"
          Background="#171B22"
          Foreground="#FFFFFF"
          CaretBrush="#FFFFFF"
@@ -92,11 +92,11 @@
                             Orientation="Horizontal"
                             VerticalAlignment="Bottom"
                             Margin="8,0,0,0">
-                    <Button x:Name="RefreshMidiButton"
-                            Content="Обновить MIDI"
+                    <Button Content="Применить" Click="ApplyUrl"/><Button x:Name="RefreshMidiButton"
+                            Content="Обновить"
                             Click="RefreshMidiButton_Click"/>
                     <Button x:Name="ConnectButton"
-                            Content="Подключить"
+                            Content="MIDI"
                             Background="#176B4B"
                             Click="ConnectButton_Click"/>
                 </StackPanel>
@@ -170,7 +170,7 @@
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
                                         <ComboBox
-                                            ItemsSource="{Binding DataContext.AvailableInputs, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            ItemsSource="{Binding DataContext.Choices, RelativeSource={RelativeSource AncestorType=DataGrid}}"
                                             DisplayMemberPath="Title"
                                             SelectedValuePath="Key"
                                             SelectedValue="{Binding InputKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -244,7 +244,22 @@
                 </Grid>
             </TabItem>
 
-            <TabItem Header="MIDI-журнал">
+            <TabItem Header="Pocket RGB">
+ <StackPanel Margin="24">
+  <TextBlock Text="SMC-PAD Pocket  ·  USB MIDI" FontSize="20" FontWeight="Bold"/>
+  <TextBlock Margin="0,14" TextWrapping="Wrap" Text="Закройте Midi Suite. Выберите оба порта Pocket и нажмите MIDI. Проверка прочитает конфигурацию и сохранит копию. Синхронизация меняет цвета в конфигурации устройства. Сохранение после отключения питания не проверено."/>
+  <WrapPanel>
+   <Button Content="1. Проверить и сохранить копию" Click="Probe"/>
+   <CheckBox x:Name="Sync" Content="2. Синхронизировать RGB" Foreground="White" VerticalAlignment="Center" Margin="16,0" IsEnabled="False" Checked="StartRgb" Unchecked="StopRgb"/>
+   <Button x:Name="RestoreButton" Content="Вернуть цвета сеанса" IsEnabled="False" Click="Restore"/>
+  </WrapPanel>
+  <TextBlock x:Name="BackupLabel" TextWrapping="Wrap" Margin="0,12"/>
+  <TextBlock Text="Зелёный — включён     Красный — выключен     Фиолетовый — Mute     Жёлтый — переход" Margin="0,12"/>
+  <TextBlock Text="Оранжевый — связь потеряна     Синий — вход отсутствует     Без назначения — исходный цвет"/>
+  <TextBlock Text="Отключение синхронизации останавливает запись. Для возврата исходных цветов используйте кнопку выше до отключения MIDI." TextWrapping="Wrap" Margin="0,12"/>
+ </StackPanel>
+</TabItem>
+<TabItem Header="MIDI-журнал">
                 <Grid Margin="8">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -377,12 +392,14 @@
                 Margin="0,12,0,0">
             <DockPanel>
                 <TextBlock x:Name="BottomStatus"
-                           Text="Ожидание подключения"
+                           Text="Ожидание подключения" MaxWidth="670" TextTrimming="CharacterEllipsis"
                            Foreground="#929AA9"/>
                 <TextBlock DockPanel.Dock="Right"
-                           Text="MIDI Channel 10 · Notes 36–51"
+                           x:Name="RgbStatus" Text="RGB выключен"
                            Foreground="#929AA9"/>
             </DockPanel>
         </Border>
     </Grid>
 </Window>
+
+
